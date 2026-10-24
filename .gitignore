@@ -1,0 +1,16 @@
+
+.DS_Store
+
+cmake-build-*/
+build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.o
+*.a
+*.out
+
+.idea/
+
+roms/*
+!roms/.gitkeep
