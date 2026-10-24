@@ -22,6 +22,8 @@ add_library(gb_core STATIC
         lib/ppu.c
         lib/timer.c
         include/instructions.h
+        lib/instruction.c
+        lib/cpu_util.c
 )
 target_include_directories(gb_core PUBLIC include)
 target_link_libraries(gb_core PUBLIC SDL2::SDL2 SDL2_ttf::SDL2_ttf)
