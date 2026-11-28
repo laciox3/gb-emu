@@ -15,19 +15,24 @@ add_library(gb_core STATIC
         include/cpu.h
         include/ppu.h
         include/timer.h
+        include/stack.h
+        include/instructions.h
+        include/ram.h
         lib/bus.c
         lib/cart.c
         lib/cpu.c
         lib/emu.c
         lib/ppu.c
         lib/timer.c
-        include/instructions.h
+        lib/stack.c
         lib/instruction.c
         lib/cpu_util.c
         lib/cpu_proc.c
         lib/cpu_fetch.c
         lib/ram.c
-        include/ram.h
+        
+        
+        
 )
 target_include_directories(gb_core PUBLIC include)
 target_link_libraries(gb_core PUBLIC SDL2::SDL2 SDL2_ttf::SDL2_ttf)
