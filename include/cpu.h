@@ -27,9 +27,18 @@ typedef struct {
     bool halted;
     bool stepping;
 
+    bool int_master_enebled;
+
 } cpu_context;
 
 void cpu_init();
 bool cpu_step();
 
+typedef void (*IN_PROC)(cpu_context *);
+
+IN_PROC inst_get_processor(in_type type);
+
 u16 cpu_read_reg(reg_type rt);
+
+#define CPU_FLAG_Z BIT(ctx->regs.f, 7)
+#define CPU_FLAG_C BIT(ctx->regs.f, 4)

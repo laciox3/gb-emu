@@ -122,7 +122,7 @@ const char *cart_type_name() {
 bool cart_load(char *cart) {
 	snprintf(ctx.filename, sizeof(ctx.filename), "%s", cart);
 
-	FILE *fp = fopen(cart, "r");
+	FILE *fp = fopen(cart, "rb"); // r?
 
 	if (!fp) {
 		printf("Failed to open: %s\n", cart);
