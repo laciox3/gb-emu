@@ -31,5 +31,7 @@ target_link_libraries(gb_core PUBLIC SDL2::SDL2 SDL2_ttf::SDL2_ttf)
 add_executable(gb_emu main.c)
 target_link_libraries(gb_emu PRIVATE gb_core)
 
+enable_testing()
 add_executable(gb_tests tests/check_gbe.c)
 target_link_libraries(gb_tests PRIVATE gb_core ${CHECK_LIB})
+add_test(NAME cpu_tests COMMAND gb_tests)
