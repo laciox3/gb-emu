@@ -26,6 +26,8 @@ add_library(gb_core STATIC
         lib/cpu_util.c
         lib/cpu_proc.c
         lib/cpu_fetch.c
+        lib/ram.c
+        include/ram.h
 )
 target_include_directories(gb_core PUBLIC include)
 target_link_libraries(gb_core PUBLIC SDL2::SDL2 SDL2_ttf::SDL2_ttf)

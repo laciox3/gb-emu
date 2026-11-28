@@ -29,6 +29,7 @@ typedef struct {
     bool stepping;
 
     bool int_master_enebled;
+    u8 ie_register;
 
 } cpu_context;
 
@@ -45,3 +46,6 @@ void cpu_set_reg(reg_type rt, u16 val);
 
 #define CPU_FLAG_Z BIT(ctx->regs.f, 7)
 #define CPU_FLAG_C BIT(ctx->regs.f, 4)
+
+u8 cpu_get_ie_register();
+void cpu_set_ie_register(u8 n);
