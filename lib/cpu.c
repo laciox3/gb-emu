@@ -1,6 +1,7 @@
 #include "cpu.h"
 #include "bus.h"
 #include "emu.h"
+#include "interrupts.h"
 
 cpu_context ctx = {0};
 
@@ -53,10 +54,27 @@ bool cpu_step() {
         }
 
         execute();
+    } else {
+        //is halted
+        emu_cycles(1);
+
+        if (ctx.int_flags) {
+            ctx.halted = false;
+        }
     }
 
+    if (ctx.int_master_enebled) {
+        cpu_handle_interrupts(&ctx);
+        ctx.enabling_ime = false;
+    }
+
+    if (ctx.enabling_ime) {
+        ctx.int_master_enebled = true;
+    }
+    
     return true;
-}
+} 
+
 
 u8 cpu_get_ie_register() {
     return ctx.ie_register;

@@ -24,7 +24,8 @@ u8 bus_read(u16 address) {
     } else if (address < 0xA000) {
         // CHR RAM
         printf("UNSUPPORTED bus_read(%04X)\n", address);
-        NO_IMPL
+        //NO_IMPL
+        return 0x0;
     } else if (address < 0xC000) {
         // Cartridge RAM
         return cart_read(address);
@@ -38,7 +39,8 @@ u8 bus_read(u16 address) {
         // Object Attribute Memory
         // TODO: Implement OAM read
         printf("UNSUPPORTED bus_read(%04X)\n", address);
-        NO_IMPL
+        //NO_IMPL
+        return 0x0;
     } else if (address < 0xFF00) {
         // Unusable Memory
         return 0;
@@ -46,7 +48,8 @@ u8 bus_read(u16 address) {
         // I/O Registers
         // TODO: Implement I/O read
         printf("UNSUPPORTED bus_read(%04X)\n", address);
-        NO_IMPL
+        //NO_IMPL
+        return 0x0;
     } else if (address == 0xFFFF) {
         // CPU ENABLE REGISTER
         return cpu_get_ie_register();
@@ -64,7 +67,7 @@ void bus_write(u16 address, u8 value) {
         // CHR RAM
         // TODO: Implement CHR RAM write
         printf("UNSUPPORTED bus_write(%04X, %02X)\n", address, value);
-        NO_IMPL
+        //NO_IMPL
     } else if (address < 0xC000) {
         // EXTERNAL RAM
         cart_write(address, value);
@@ -77,7 +80,7 @@ void bus_write(u16 address, u8 value) {
         // OAM
         // TODO: Implement OAM write
         printf("UNSUPPORTED bus_write(%04X, %02X)\n", address, value);
-        NO_IMPL
+        //NO_IMPL
     } else if (address < 0xFF00) {
         // Unusable Memory
     } else if (address < 0xFF80) {

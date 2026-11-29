@@ -18,6 +18,8 @@ add_library(gb_core STATIC
         include/stack.h
         include/instructions.h
         include/ram.h
+        include/interrupts.h
+        include/ui.h
         lib/bus.c
         lib/cart.c
         lib/cpu.c
@@ -30,12 +32,13 @@ add_library(gb_core STATIC
         lib/cpu_proc.c
         lib/cpu_fetch.c
         lib/ram.c
-        
+        lib/interrupts.c
+        lib/ui.c
         
         
 )
 target_include_directories(gb_core PUBLIC include)
-target_link_libraries(gb_core PUBLIC SDL2::SDL2 SDL2_ttf::SDL2_ttf)
+target_link_libraries(gb_core PUBLIC SDL2::SDL2 SDL2_ttf::SDL2_ttf pthread)
 
 add_executable(gb_emu main.c)
 target_link_libraries(gb_emu PRIVATE gb_core)
