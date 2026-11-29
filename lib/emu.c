@@ -48,6 +48,8 @@ int emu_run(int argc, char **argv) {
             printf("CPU Stopped\n");
             return -3;
         }
+
+        ctx.ticks++;
     }
 
     return 0;
