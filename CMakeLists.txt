@@ -21,6 +21,7 @@ add_library(gb_core STATIC
         include/ui.h
         include/io.h
         include/dbg.h
+        include/dma.h
         lib/bus.c
         lib/cart.c
         lib/cpu.c
@@ -37,6 +38,7 @@ add_library(gb_core STATIC
         lib/ui.c
         lib/io.c
         lib/dbg.c
+        lib/dma.c
         
         
 )

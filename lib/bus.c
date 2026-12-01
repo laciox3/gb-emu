@@ -3,6 +3,8 @@
 #include "ram.h"
 #include "cpu.h"
 #include "io.h"
+#include "ppu.h"
+#include "dma.h"
 
 // 0x0000 - 0x3FFF : ROM Bank 0
 // 0x4000 - 0x7FFF : ROM Bank 1 - Switchable
@@ -24,9 +26,7 @@ u8 bus_read(u16 address) {
         return cart_read(address);
     } else if (address < 0xA000) {
         // CHR RAM
-        printf("UNSUPPORTED bus_read(%04X)\n", address);
-        //NO_IMPL
-        return 0x0;
+        return ppu_vram_read(address);
     } else if (address < 0xC000) {
         // Cartridge RAM
         return cart_read(address);
@@ -38,24 +38,22 @@ u8 bus_read(u16 address) {
         return 0;
     } else if (address < 0xFEA0) {
         // Object Attribute Memory
-        // TODO: Implement OAM read
-        printf("UNSUPPORTED bus_read(%04X)\n", address);
-        //NO_IMPL
-        return 0x0;
+        if (dma_transferring()) {
+            return 0xFF; // During DMA transfer, OAM is inaccessible
+        }
+
+        return ppu_oam_read(address);
     } else if (address < 0xFF00) {
         // Unusable Memory
         return 0;
     } else if (address < 0xFF80) {
         // I/O Registers
-        // TODO: Implement I/O read
-        //NO_IMPL
         return io_read(address);
     } else if (address == 0xFFFF) {
         // CPU ENABLE REGISTER
         return cpu_get_ie_register();
     }
 
-    //NO_IMPL
     return hram_read(address);
 }
 
@@ -65,9 +63,7 @@ void bus_write(u16 address, u8 value) {
         cart_write(address, value);
     } else if (address < 0xA000) {
         // CHR RAM
-        // TODO: Implement CHR RAM write
-        printf("UNSUPPORTED bus_write(%04X, %02X)\n", address, value);
-        //NO_IMPL
+        ppu_vram_write(address, value);
     } else if (address < 0xC000) {
         // EXTERNAL RAM
         cart_write(address, value);
@@ -78,16 +74,17 @@ void bus_write(u16 address, u8 value) {
         // reserved - Echo RAM
     } else if (address < 0xFEA0) {
         // OAM
-        // TODO: Implement OAM write
-        printf("UNSUPPORTED bus_write(%04X, %02X)\n", address, value);
-        //NO_IMPL
+        if (dma_transferring()) {
+            // During DMA transfer, OAM is inaccessible
+            return;
+        }
+        
+        ppu_oam_write(address, value);
     } else if (address < 0xFF00) {
         // Unusable Memory
     } else if (address < 0xFF80) {
         // I/O Registers
-        // TODO: Implement I/O write
         io_write(address, value);
-        //NO_IMPL
     } else if (address == 0xFFFF) {
         // CPU ENABLE REGISTER
         cpu_set_ie_register(value);
