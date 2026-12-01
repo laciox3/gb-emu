@@ -5,6 +5,7 @@
 #include "ui.h"
 #include "timer.h"
 #include "dma.h"
+#include "ppu.h"
 
 #include "pthread.h"
 #include <unistd.h>
@@ -18,6 +19,7 @@ emu_context *emu_get_context() {
 void *cpu_run(void *p) {
     timer_init();
     cpu_init();
+    ppu_init();
 
     ctx.running = true;
     ctx.paused = false;
@@ -59,11 +61,17 @@ int emu_run(int argc, char **argv) {
         return -1;
     }
 
+    u32 prev_frame = 0;
+
     while (!ctx.die) {
         usleep(1000);
         ui_handle_events();
 
-        ui_update();
+        if (prev_frame != ppu_get_context()->current_frame) {
+            ui_update();
+        }
+        
+        prev_frame = ppu_get_context()->current_frame;
     }
 
     return 0;
@@ -75,6 +83,7 @@ void emu_cycles(int cpu_cycles) {
         for (int n = 0; n < 4; n++) {
             ctx.ticks++;
             timer_tick();
+            ppu_tick();
         }   
 
         dma_tick();

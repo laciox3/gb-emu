@@ -72,7 +72,7 @@ static void proc_cb(cpu_context *ctx) {
     switch(bit_op) {
         case 1:
             //BIT
-            cpu_set_flags(ctx, !(reg_val) & (1 << bit), 0, 1, -1);
+            cpu_set_flags(ctx, !(reg_val & (1 << bit)), 0, 1, -1);
             return;
         
         case 2:

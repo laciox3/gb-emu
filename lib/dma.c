@@ -33,10 +33,6 @@ void dma_tick() {
     ctx.byte++;
 
     ctx.active = ctx.byte < 0xA0;
-
-    if (!ctx.active) {
-        printf("DMA Transfer Complete\n");
-    }
 }
 
 bool dma_transferring() {
