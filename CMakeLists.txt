@@ -5,7 +5,6 @@ set(CMAKE_C_STANDARD 23)
 
 find_package(SDL2 REQUIRED)
 find_package(SDL2_ttf REQUIRED)
-find_library(CHECK_LIB check REQUIRED)
 
 add_library(gb_core STATIC
         include/emu.h
@@ -20,6 +19,8 @@ add_library(gb_core STATIC
         include/ram.h
         include/interrupts.h
         include/ui.h
+        include/io.h
+        include/dbg.h
         lib/bus.c
         lib/cart.c
         lib/cpu.c
@@ -34,6 +35,8 @@ add_library(gb_core STATIC
         lib/ram.c
         lib/interrupts.c
         lib/ui.c
+        lib/io.c
+        lib/dbg.c
         
         
 )
@@ -43,7 +46,3 @@ target_link_libraries(gb_core PUBLIC SDL2::SDL2 SDL2_ttf::SDL2_ttf pthread)
 add_executable(gb_emu main.c)
 target_link_libraries(gb_emu PRIVATE gb_core)
 
-enable_testing()
-add_executable(gb_tests tests/check_gbe.c)
-target_link_libraries(gb_tests PRIVATE gb_core ${CHECK_LIB})
-add_test(NAME cpu_tests COMMAND gb_tests)

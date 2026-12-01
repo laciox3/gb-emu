@@ -2,6 +2,7 @@
 #include "cart.h"
 #include "ram.h"
 #include "cpu.h"
+#include "io.h"
 
 // 0x0000 - 0x3FFF : ROM Bank 0
 // 0x4000 - 0x7FFF : ROM Bank 1 - Switchable
@@ -47,9 +48,8 @@ u8 bus_read(u16 address) {
     } else if (address < 0xFF80) {
         // I/O Registers
         // TODO: Implement I/O read
-        printf("UNSUPPORTED bus_read(%04X)\n", address);
         //NO_IMPL
-        return 0x0;
+        return io_read(address);
     } else if (address == 0xFFFF) {
         // CPU ENABLE REGISTER
         return cpu_get_ie_register();
@@ -86,7 +86,7 @@ void bus_write(u16 address, u8 value) {
     } else if (address < 0xFF80) {
         // I/O Registers
         // TODO: Implement I/O write
-        printf("UNSUPPORTED bus_write(%04X, %02X)\n", address, value);
+        io_write(address, value);
         //NO_IMPL
     } else if (address == 0xFFFF) {
         // CPU ENABLE REGISTER
