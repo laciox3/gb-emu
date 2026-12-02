@@ -60,6 +60,14 @@ void update_palette(u8 palette_data, u8 pal) {
 }
 
 void lcd_write(u16 address, u8 value) {
+    if (address == 0xFF41) {
+        ctx.lcds = (ctx.lcds & 0b00000111) | (value & 0b01111000);
+        return;
+    }
+    if (address == 0xFF44) {
+        return;
+    }
+    
     u8 offset = address - 0xFF40;
     u8 *p = (u8 *)&ctx;
 

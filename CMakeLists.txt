@@ -43,6 +43,7 @@ add_library(gb_core STATIC
         lib/dma.c
         lib/lcd.c
         lib/ppu_sm.c
+        lib/ppu_pipeline.c
         
         
 )

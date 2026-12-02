@@ -14,6 +14,13 @@ void ppu_init() {
     ctx.line_ticks = 0;
     ctx.video_buffer = malloc(XRES * YRES * sizeof(u32));
 
+    ctx.pfc.line_x = 0;
+    ctx.pfc.pushed_x = 0;
+    ctx.pfc.fetch_x = 0;
+    ctx.pfc.pixel_fifo.size = 0;
+    ctx.pfc.pixel_fifo.head = ctx.pfc.pixel_fifo.tail = NULL;
+    ctx.pfc.cur_fetch_state = FS_TILE;
+
     lcd_init();
     LCDS_MODE_SET(MODE_OAM);
 
@@ -22,6 +29,17 @@ void ppu_init() {
 }
 
 void ppu_tick() {
+    if (!LCDC_LCD_ENABLE) {
+        ctx.line_ticks = 0;
+        lcd_get_context()->ly = 0;
+        LCDS_MODE_SET(MODE_HBLANK);
+
+        if (ctx.pfc.pixel_fifo.size) {
+            pipeline_fifo_reset();
+        }
+        return;
+    }
+    
     ctx.line_ticks++;
 
     switch(LCDS_MODE) {
