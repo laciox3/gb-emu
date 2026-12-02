@@ -2,6 +2,7 @@
 #include "lcd.h"
 #include "cpu.h"
 #include "interrupts.h"
+#include <string.h>
 
 void increment_ly() {
     lcd_get_context()->ly++;
@@ -17,6 +18,57 @@ void increment_ly() {
     }
 }
 
+void load_line_sprites() {
+    int cur_y = lcd_get_context()->ly;
+
+    u8 sprite_height = LCDC_OBJ_HEIGHT;
+    memset(ppu_get_context()->line_entry_array, 0, sizeof(ppu_get_context()->line_entry_array));
+
+    for (int i = 0; i < 40; i++) {
+        oam_entry e = ppu_get_context()->oam_ram[i];
+
+        if (!e.x) {   // x = 0 - not visible
+            continue;
+        }
+
+        if (ppu_get_context()->line_sprites_count >= 10) { // max 10 sprites per line
+            break;
+        }
+
+        if (e.y <= cur_y + 16 && e.y + sprite_height > cur_y + 16) {
+            oam_line_entry *entry = &ppu_get_context()->line_entry_array[ppu_get_context()->line_sprites_count++];
+
+            entry->entry = e;
+            entry->next = NULL;
+
+            if (!ppu_get_context()->line_sprites || ppu_get_context()->line_sprites->entry.x > e.x) {
+                entry->next = ppu_get_context()->line_sprites;
+                ppu_get_context()->line_sprites = entry;
+                continue;
+            }
+
+            oam_line_entry *le = ppu_get_context()->line_sprites;
+            oam_line_entry *prev = le;
+
+            while (le) {
+                if (le->entry.x > e.x) {
+                    prev->next = entry;
+                    entry->next = le;
+                    break;
+                }
+
+                if (!le->next) {
+                    le->next = entry;
+                    break;
+                }
+
+                prev = le;
+                le = le->next;
+            }
+        }
+    }
+}
+
 void ppu_mode_oam() {
     if (ppu_get_context()->line_ticks >= 80) {
         LCDS_MODE_SET(MODE_XFER);
@@ -26,6 +78,13 @@ void ppu_mode_oam() {
         ppu_get_context()->pfc.pushed_x = 0;
         ppu_get_context()->pfc.fetch_x = 0;
         ppu_get_context()->pfc.fifo_x = 0;
+    }
+
+    if (ppu_get_context()->line_ticks == 1) {
+        ppu_get_context()->line_sprites= 0;
+        ppu_get_context()->line_sprites_count = 0;
+
+        load_line_sprites();
     }
 }
 

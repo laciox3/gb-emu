@@ -46,18 +46,30 @@ typedef struct {
     u8 x;
     u8 tile;
 
-    unsigned f_cgb_pn : 3;
-    unsigned f_cgb_vram_bank : 1;
-    unsigned f_pn : 1;
-    unsigned f_x_flip : 1;
-    unsigned f_y_flip : 1;
-    unsigned f_bgp : 1;
+    u8 f_cgb_pn : 3;
+    u8 f_cgb_vram_bank : 1;
+    u8 f_pn : 1;
+    u8 f_x_flip : 1;
+    u8 f_y_flip : 1;
+    u8 f_bgp : 1;
 
 } oam_entry;
+
+typedef struct _oam_line_enrty {
+    oam_entry entry;
+    struct _oam_line_enrty *next;
+} oam_line_entry;
 
 typedef struct {
     oam_entry oam_ram[40];
     u8 vram[0x2000];
+
+    u8 line_sprites_count;
+    oam_line_entry *line_sprites;
+    oam_line_entry line_entry_array[10];
+
+    u8 fetched_entry_count;
+    oam_entry fetched_entries[3];
 
     pixel_fifo_context pfc;
 
