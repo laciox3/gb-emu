@@ -70,6 +70,7 @@ typedef struct {
 
     u8 fetched_entry_count;
     oam_entry fetched_entries[3];
+    u8 window_line;
 
     pixel_fifo_context pfc;
 
@@ -91,3 +92,5 @@ ppu_context *ppu_get_context();
 
 void pipeline_fifo_reset();
 void pipeline_process();
+
+bool window_visible();

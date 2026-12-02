@@ -24,6 +24,7 @@ add_library(gb_core STATIC
         include/dma.h
         include/lcd.h
         include/ppu_sm.h
+        include/gamepad.h
         lib/bus.c
         lib/cart.c
         lib/cpu.c
@@ -44,6 +45,7 @@ add_library(gb_core STATIC
         lib/lcd.c
         lib/ppu_sm.c
         lib/ppu_pipeline.c
+        lib/gamepad.c
         
         
 )
