@@ -27,7 +27,7 @@ gamepad_state *gamepad_get_state() {
 }
 
 u8 gamepad_get_output() {
-    u8 output = 0xCF;
+    u8 output = 0xCF | (ctx.button_sel << 5) | (ctx.dir_sel << 4);
 
     if (!gamepad_button_sel()) {
         if (gamepad_get_state()->start) {
