@@ -2,6 +2,7 @@
 #include "lcd.h"
 #include "cpu.h"
 #include "interrupts.h"
+#include "cart.h"
 #include <string.h>
 
 void increment_ly() {
@@ -155,6 +156,10 @@ void ppu_mode_hblank() {
                 frame_count = 0;
 
                 printf("FPS: %ld\n", fps);
+
+                if (cart_need_save()) {
+                    cart_battery_save();
+                }
             } 
 
             frame_count++;
