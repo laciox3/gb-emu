@@ -6,6 +6,7 @@
 #include "timer.h"
 #include "dma.h"
 #include "ppu.h"
+#include "apu.h"
 
 #include "pthread.h"
 #include <unistd.h>
@@ -20,6 +21,7 @@ void *cpu_run(void *p) {
     timer_init();
     cpu_init();
     ppu_init();
+    apu_init();
 
     ctx.running = true;
     ctx.paused = false;
@@ -78,6 +80,8 @@ int emu_run(int argc, char **argv) {
         cart_battery_save();
     }
 
+    apu_close();
+
     return 0;
 }
 
@@ -88,6 +92,7 @@ void emu_cycles(int cpu_cycles) {
             ctx.ticks++;
             timer_tick();
             ppu_tick();
+            apu_tick();
         }   
 
         dma_tick();

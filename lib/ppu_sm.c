@@ -155,7 +155,7 @@ void ppu_mode_hblank() {
                 start_timer = end;
                 frame_count = 0;
 
-                printf("FPS: %ld\n", fps);
+                // printf("FPS: %ld\n", fps);
 
                 if (cart_need_save()) {
                     cart_battery_save();

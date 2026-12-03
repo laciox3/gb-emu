@@ -11,6 +11,7 @@ A Nintendo Game Boy (DMG) emulator written from scratch in C (C23) using SDL2.
 
 - **CPU (Sharp SM83 / LR35902):** Full instruction set including `0xCB`-prefixed instructions, interrupts, and cycle-accurate stepping.
 - **PPU (Pixel Processing Unit):** Scanline & pixel FIFO rendering pipeline supporting background, window layer, and sprites (OAM), locked to 60 FPS.
+- **APU (Audio Processing Unit):** 4-channel stereo audio (Pulse 1 with sweep, Pulse 2, Wave RAM, LFSR Noise), 512 Hz frame sequencer, `NR50`/`NR51` stereo mixer, and DMG high-pass filter via SDL2 Audio.
 - **Memory & Cartridges:** Full Game Boy memory map, OAM DMA transfers, **MBC1** ROM/RAM banking, and battery-backed `.battery` save files.
 - **Timers & Interrupts:** Hardware timer registers (`DIV`, `TIMA`, `TMA`, `TAC`) and VBlank / LCD STAT / Timer interrupts.
 - **Input:** Keyboard-mapped Game Boy joypad (`0xFF00`).
@@ -36,6 +37,7 @@ A Nintendo Game Boy (DMG) emulator written from scratch in C (C23) using SDL2.
   - `bus`, `ram`, `io`, `dma`, `timer` – Memory bus, I/O registers, DMA, timers
   - `cart` – ROM loader, MBC1 banking, battery save/load
   - `ppu`, `ppu_sm`, `ppu_pipeline`, `lcd` – Graphics state machine & pixel FIFO
+  - `apu` – 4-channel stereo audio, frame sequencer, SDL2 audio streaming
   - `gamepad`, `ui` – SDL2 rendering, debug tile viewer, keyboard input
 
 ## Building & Running
@@ -89,7 +91,7 @@ Battery saves are automatically stored next to the ROM file as `<rom>.gb.battery
 
 ## Roadmap / Not Yet Implemented
 
-- [ ] Audio Processing Unit (APU)
+- [x] Audio Processing Unit (APU)
 - [ ] Additional Memory Bank Controllers (MBC3, MBC5)
 - [ ] Game Boy Color (CGB) support
 

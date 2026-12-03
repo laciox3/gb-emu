@@ -4,6 +4,7 @@
 #include "dma.h"
 #include "lcd.h"
 #include "gamepad.h"
+#include "apu.h"
 
 static char serial_data[2];
 
@@ -29,8 +30,7 @@ u8 io_read(u16 address) {
     }
 
     if (BETWEEN(address, 0xFF10, 0xFF3F)) {
-        //ignore sound registers for now
-        return 0;
+        return apu_read(address);
     }
 
     if (BETWEEN(address, 0xFF40, 0xFF4B)) {
@@ -69,7 +69,7 @@ void io_write(u16 address, u8 value) {
     }
 
     if (BETWEEN(address, 0xFF10, 0xFF3F)) {
-        //ignore sound registers for now
+        apu_write(address, value);
         return;
     }
 
@@ -78,5 +78,5 @@ void io_write(u16 address, u8 value) {
         return;
     }
 
-    printf("UNSUPPORTED bus_write(%04X, %02X)\n", address, value);
+    // printf("UNSUPPORTED bus_write(%04X, %02X)\n", address, value);
 }

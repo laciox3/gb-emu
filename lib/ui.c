@@ -22,7 +22,7 @@ static bool show_debug_window = false;
 
 void ui_init() {
 
-    SDL_Init(SDL_INIT_VIDEO);
+    SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
     printf("SDL INIT\n");
     TTF_Init();
     printf("TTF INIT\n");
