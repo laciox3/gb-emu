@@ -74,6 +74,10 @@ int emu_run(int argc, char **argv) {
         prev_frame = ppu_get_context()->current_frame;
     }
 
+    if (cart_need_save()) {
+        cart_battery_save();
+    }
+
     return 0;
 }
 

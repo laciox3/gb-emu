@@ -18,6 +18,7 @@ SDL_Texture *sdlDebugTexture;
 SDL_Surface *debugScreen;
 
 static int scale = 4;
+static bool show_debug_window = false;
 
 void ui_init() {
 
@@ -27,6 +28,7 @@ void ui_init() {
     printf("TTF INIT\n");
 
     SDL_CreateWindowAndRenderer(SCREEN_WIDTH, SCREEN_HEIGHT, 0, &sdlWindow, &sdlRenderer);
+    SDL_SetWindowTitle(sdlWindow, "Game Boy Emulator");
 
     screen = SDL_CreateRGBSurface(0, SCREEN_WIDTH, SCREEN_HEIGHT, 32, 
         0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
@@ -34,18 +36,20 @@ void ui_init() {
     sdlTexture = SDL_CreateTexture(sdlRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
          SCREEN_WIDTH, SCREEN_HEIGHT);
 
-    SDL_CreateWindowAndRenderer(16 * 8 * scale, 32 * 8 * scale, 0, &sdlDebugWindow, &sdlDebugRenderer);
+    if (show_debug_window) {
+        SDL_CreateWindowAndRenderer(16 * 8 * scale, 32 * 8 * scale, 0, &sdlDebugWindow, &sdlDebugRenderer);
 
-    debugScreen = SDL_CreateRGBSurface(0, (16 * 8 * scale) + (16 * scale), 
-        (32 * 8 * scale) + (64 * scale), 32, 
-        0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+        debugScreen = SDL_CreateRGBSurface(0, (16 * 8 * scale) + (16 * scale), 
+            (32 * 8 * scale) + (64 * scale), 32, 
+            0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
 
-    sdlDebugTexture = SDL_CreateTexture(sdlDebugRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
-         (16 * 8 * scale) + (16 * scale), (32 * 8 * scale) + (64 * scale));
+        sdlDebugTexture = SDL_CreateTexture(sdlDebugRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
+             (16 * 8 * scale) + (16 * scale), (32 * 8 * scale) + (64 * scale));
 
-    int x, y;
-    SDL_GetWindowPosition(sdlWindow, &x, &y);
-    SDL_SetWindowPosition(sdlDebugWindow, x + SCREEN_WIDTH + 10, y);
+        int x, y;
+        SDL_GetWindowPosition(sdlWindow, &x, &y);
+        SDL_SetWindowPosition(sdlDebugWindow, x + SCREEN_WIDTH + 10, y);
+    }
 }
 
 void delay(u32 ms) {
@@ -134,7 +138,9 @@ void ui_update() {
     SDL_RenderCopy(sdlRenderer, sdlTexture, NULL, NULL);
     SDL_RenderPresent(sdlRenderer);
 
-    update_dbg_window();
+    if (show_debug_window) {
+        update_dbg_window();
+    }
 }
 
 void ui_on_key(bool down, u32 key_code) {
@@ -149,6 +155,12 @@ void ui_on_key(bool down, u32 key_code) {
         case SDLK_DOWN: gamepad_get_state()->down = down; break;
         case SDLK_LEFT: gamepad_get_state()->left = down; break;
         case SDLK_RIGHT: gamepad_get_state()->right = down; break;
+        case SDLK_s:
+            gamepad_get_state()->a = down;
+            gamepad_get_state()->b = down;
+            gamepad_get_state()->start = down;
+            gamepad_get_state()->select = down;
+            break;
     }
 }
 

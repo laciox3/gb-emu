@@ -11,8 +11,10 @@ cmake_install.cmake
 *.out
 
 .idea/
+.vscode/
 
 roms/*
 !roms/.gitkeep
 
 docs/
+screenshots/
