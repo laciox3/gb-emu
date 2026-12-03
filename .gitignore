@@ -9,6 +9,7 @@ cmake_install.cmake
 *.o
 *.a
 *.out
+*.battery
 
 .idea/
 .vscode/
