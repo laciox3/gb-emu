@@ -45,9 +45,27 @@ A Nintendo Game Boy (DMG) emulator written from scratch in C (C23) using SDL2.
 - C23-compatible compiler (`clang` / `gcc`)
 - `SDL2` and `SDL2_ttf`
 
-On macOS (Homebrew):
+#### macOS (Homebrew)
 ```bash
 brew install sdl2 sdl2_ttf cmake
+```
+
+#### Linux
+**Ubuntu / Debian:**
+```bash
+sudo apt update
+sudo apt install build-essential cmake libsdl2-dev libsdl2-ttf-dev
+```
+
+**Arch Linux:**
+```bash
+sudo pacman -S base-devel cmake sdl2 sdl2_ttf
+```
+
+#### Windows (MSYS2 UCRT64)
+Install [MSYS2](https://www.msys2.org/), open the **MSYS2 UCRT64** terminal, and install the toolchain and dependencies:
+```bash
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-SDL2_ttf
 ```
 
 ### Build
@@ -57,8 +75,14 @@ cmake --build build
 ```
 
 ### Run
+**macOS / Linux:**
 ```bash
 ./build/gb_emu path/to/rom.gb
+```
+
+**Windows (MSYS2 UCRT64):**
+```bash
+./build/gb_emu.exe path/to/rom.gb
 ```
 
 Battery saves are automatically stored next to the ROM file as `<rom>.gb.battery`.
