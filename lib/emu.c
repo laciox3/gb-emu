@@ -21,7 +21,6 @@ void *cpu_run(void *p) {
     timer_init();
     cpu_init();
     ppu_init();
-    apu_init();
 
     ctx.running = true;
     ctx.paused = false;
@@ -55,6 +54,7 @@ int emu_run(int argc, char **argv) {
     printf("Cart loaded..\n");
 
     ui_init();
+    apu_init();
 
     pthread_t t1;
 
@@ -75,6 +75,9 @@ int emu_run(int argc, char **argv) {
         
         prev_frame = ppu_get_context()->current_frame;
     }
+
+    ctx.running = false;
+    pthread_join(t1, NULL);
 
     if (cart_need_save()) {
         cart_battery_save();

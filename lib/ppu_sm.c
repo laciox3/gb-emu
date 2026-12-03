@@ -3,6 +3,7 @@
 #include "cpu.h"
 #include "interrupts.h"
 #include "cart.h"
+#include "apu.h"
 #include <string.h>
 
 void increment_ly() {
@@ -146,7 +147,7 @@ void ppu_mode_hblank() {
             u32 end = get_ticks();
             u32 frame_time = end - prev_frame_time;
 
-            if (frame_time < target_frame_time) {
+            if (!apu_is_ready() && frame_time < target_frame_time) {
                 delay(target_frame_time - frame_time);
             }
 

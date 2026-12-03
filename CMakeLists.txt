@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.2)
+cmake_minimum_required(VERSION 3.21)
 project(gb_emu C)
 
 set(CMAKE_C_STANDARD 23)

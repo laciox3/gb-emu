@@ -20,6 +20,10 @@ apu_context *apu_get_context() {
     return &ctx;
 }
 
+bool apu_is_ready() {
+    return dev != 0;
+}
+
 void apu_init() {
     memset(&ctx, 0, sizeof(ctx));
 
@@ -477,49 +481,62 @@ void apu_tick() {
 
     ctx.sample_timer += 1.0;
 
+    float left = 0.0f;
+    float right = 0.0f;
+
+    if (ctx.enabled) {
+        float c1 = pulse_sample(&ctx.ch1);
+        float c2 = pulse_sample(&ctx.ch2);
+        float c3 = wave_sample();
+        float c4 = noise_sample();
+
+        // NR51 panning: bits 4..7 = left, bits 0..3 = right
+        if (ctx.num51 & 0x10) left += c1;
+        if (ctx.num51 & 0x20) left += c2;
+        if (ctx.num51 & 0x40) left += c3;
+        if (ctx.num51 & 0x80) left += c4;
+
+        if (ctx.num51 & 0x01) right += c1;
+        if (ctx.num51 & 0x02) right += c2;
+        if (ctx.num51 & 0x04) right += c3;
+        if (ctx.num51 & 0x08) right += c4;
+
+        // NR50 master volume: bits 6..4 = left (1..8), bits 2..0 = right (1..8)
+        float left_vol = (((ctx.num50 >> 4) & 0x07) + 1) / 8.0f;
+        float right_vol = ((ctx.num50 & 0x07) + 1) / 8.0f;
+
+        left = (left * 0.25f) * left_vol;
+        right = (right * 0.25f) * right_vol;
+    }
+
+    ctx.sample_accum_left += left;
+    ctx.sample_accum_right += right;
+    ctx.sample_accum_count++;
+
     if (ctx.sample_timer >= 4194304.0 / APU_SAMPLE_RATE) {
         ctx.sample_timer -= 4194304.0 / APU_SAMPLE_RATE;
 
-        float left = 0.0f;
-        float right = 0.0f;
-
-        if (ctx.enabled) {
-            float c1 = pulse_sample(&ctx.ch1);
-            float c2 = pulse_sample(&ctx.ch2);
-            float c3 = wave_sample();
-            float c4 = noise_sample();
-
-            // NR51 panning: bits 4..7 = left, bits 0..3 = right
-            if (ctx.num51 & 0x10) left += c1;
-            if (ctx.num51 & 0x20) left += c2;
-            if (ctx.num51 & 0x40) left += c3;
-            if (ctx.num51 & 0x80) left += c4;
-
-            if (ctx.num51 & 0x01) right += c1;
-            if (ctx.num51 & 0x02) right += c2;
-            if (ctx.num51 & 0x04) right += c3;
-            if (ctx.num51 & 0x08) right += c4;
-
-            // NR50 master volume: bits 6..4 = left (1..8), bits 2..0 = right (1..8)
-            float left_vol = (((ctx.num50 >> 4) & 0x07) + 1) / 8.0f;
-            float right_vol = ((ctx.num50 & 0x07) + 1) / 8.0f;
-
-            left = (left * 0.25f) * left_vol;
-            right = (right * 0.25f) * right_vol;
-        }
+        float out_left = ctx.sample_accum_left / (float)ctx.sample_accum_count;
+        float out_right = ctx.sample_accum_right / (float)ctx.sample_accum_count;
+        ctx.sample_accum_left = 0.0f;
+        ctx.sample_accum_right = 0.0f;
+        ctx.sample_accum_count = 0;
 
         // Apply high-pass filter and final master gain
         const float master_gain = 0.25f;
-        left = high_pass(left, &ctx.hp_cap_left) * master_gain;
-        right = high_pass(right, &ctx.hp_cap_right) * master_gain;
+        out_left = high_pass(out_left, &ctx.hp_cap_left) * master_gain;
+        out_right = high_pass(out_right, &ctx.hp_cap_right) * master_gain;
 
-        ctx.sample_buf[ctx.sample_idx++] = left;
-        ctx.sample_buf[ctx.sample_idx++] = right;
+        ctx.sample_buf[ctx.sample_idx++] = out_left;
+        ctx.sample_buf[ctx.sample_idx++] = out_right;
 
         if (ctx.sample_idx >= APU_BUFFER_SIZE) {
-            // Cap queued audio to avoid growing latency (~90ms max)
-            u32 max_queue = APU_BUFFER_SIZE * sizeof(float) * 8;
-            if (SDL_GetQueuedAudioSize(dev) < max_queue) {
+            if (dev != 0) {
+                // Pace emulation to audio playback (~64ms buffer) instead of dropping samples
+                u32 max_queue = APU_BUFFER_SIZE * sizeof(float) * 6;
+                while (SDL_GetQueuedAudioSize(dev) > max_queue && !emu_get_context()->die) {
+                    SDL_Delay(1);
+                }
                 SDL_QueueAudio(dev, ctx.sample_buf, sizeof(ctx.sample_buf));
             }
             ctx.sample_idx = 0;

@@ -2,7 +2,7 @@
 
 #include "common.h"
 
-#define APU_SAMPLE_RATE 44100
+#define APU_SAMPLE_RATE 48000
 #define APU_BUFFER_SIZE 1024
 
 typedef struct {
@@ -67,6 +67,9 @@ typedef struct {
     double sample_timer;
     float sample_buf[APU_BUFFER_SIZE];
     int sample_idx;
+    float sample_accum_left;
+    float sample_accum_right;
+    int sample_accum_count;
 
     u16 fs_timer;
     u8 fs_step;
@@ -90,6 +93,7 @@ typedef struct {
 void apu_init();
 void apu_close();
 void apu_tick();
+bool apu_is_ready();
 
 u8 apu_read(u16 address);
 void apu_write(u16 address, u8 value);
