@@ -61,4 +61,7 @@ endif()
 
 add_executable(gb_emu main.c)
 target_link_libraries(gb_emu PRIVATE gb_core)
+if(WIN32)
+    target_link_options(gb_emu PRIVATE $<$<CONFIG:Release>:-mwindows>)
+endif()
 

@@ -39,8 +39,8 @@ An open-source emulator for the Game Boy (DMG), written from scratch in C (C23) 
 
 ### Quick Start (Pre-built Releases)
 1. Download the archive for your OS from **[Releases](../../releases)** and extract it.
-   - *macOS note:* If Gatekeeper blocks the unsigned binary on first run, remove the quarantine attribute once via `xattr -d com.apple.quarantine ./gb_emu`.
-2. Launch `gb_emu` (`gb_emu.exe` on Windows).
+   - *macOS:* Contains a standalone **`gb_emu.app`** bundle (no Homebrew required). If Gatekeeper blocks the unsigned app on first launch, run `xattr -cr gb_emu.app` once (or allow it in *System Settings → Privacy & Security*).
+2. Open **`gb_emu.app`** (macOS), **`gb_emu.exe`** (Windows), or **`gb_emu`** (Linux).
 3. **Drag & drop** any `.gb` ROM file directly onto the window, or **click the drop zone** (or press `Cmd + O` / `Ctrl + O`) to browse and select a ROM from disk.
 
 Battery saves are automatically stored next to the ROM file as `<rom>.gb.battery`.

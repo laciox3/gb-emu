@@ -64,16 +64,14 @@ jobs:
           cmake -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build
 
-      - name: Create archive
+      - name: Create standalone macOS .app bundle
         run: |
-          mkdir -p dist
-          cp build/gb_emu LICENSE README.md dist/
-          tar -czvf gb_emu-macos-arm64.tar.gz -C dist .
+          python3 scripts/bundle_macos.py build/gb_emu dist --zip gb_emu-macos-arm64.zip
 
       - uses: actions/upload-artifact@v4
         with:
           name: gb_emu-macos-arm64
-          path: gb_emu-macos-arm64.tar.gz
+          path: gb_emu-macos-arm64.zip
 
   build-linux:
     runs-on: ubuntu-24.04
@@ -117,5 +115,5 @@ jobs:
           generate_release_notes: true
           files: |
             artifacts/gb_emu-windows-x64.zip
-            artifacts/gb_emu-macos-arm64.tar.gz
+            artifacts/gb_emu-macos-arm64.zip
             artifacts/gb_emu-linux-x64.tar.gz
