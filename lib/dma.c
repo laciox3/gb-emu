@@ -11,6 +11,13 @@ typedef struct {
 
 static dma_context ctx;
 
+void dma_init() {
+    ctx.active = false;
+    ctx.byte = 0;
+    ctx.value = 0;
+    ctx.start_delay = 0;
+}
+
 void dma_start(u8 start) {
     ctx.active = true;
     ctx.byte = 0;

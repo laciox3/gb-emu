@@ -24,12 +24,19 @@ bool apu_is_ready() {
     return dev != 0;
 }
 
-void apu_init() {
+void apu_reset() {
     memset(&ctx, 0, sizeof(ctx));
-
     ctx.enabled = true;
     ctx.num50 = 0x77;
     ctx.num51 = 0xF3;
+
+    if (dev != 0) {
+        SDL_ClearQueuedAudio(dev);
+    }
+}
+
+void apu_init() {
+    apu_reset();
 
     SDL_AudioSpec want = {0};
     want.freq = APU_SAMPLE_RATE;
@@ -534,7 +541,8 @@ void apu_tick() {
             if (dev != 0) {
                 // Pace emulation to audio playback (~64ms buffer) instead of dropping samples
                 u32 max_queue = APU_BUFFER_SIZE * sizeof(float) * 6;
-                while (SDL_GetQueuedAudioSize(dev) > max_queue && !emu_get_context()->die) {
+                while (SDL_GetQueuedAudioSize(dev) > max_queue &&
+                       emu_get_context()->running && !emu_get_context()->die) {
                     SDL_Delay(1);
                 }
                 SDL_QueueAudio(dev, ctx.sample_buf, sizeof(ctx.sample_buf));

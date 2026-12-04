@@ -9,6 +9,9 @@ timer_context *timer_get_context() {
 
 void timer_init() {
     ctx.div = 0xAC00;
+    ctx.tima = 0;
+    ctx.tma = 0;
+    ctx.tac = 0;
 }
 
 void timer_tick() {

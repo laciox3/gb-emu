@@ -165,7 +165,25 @@ void cart_setup_banking() {
 	ctx.rom_bank_x = ctx.rom_data + 0x4000; // rom bank 1
 }
 
+void cart_unload() {
+	if (ctx.rom_data) {
+		free(ctx.rom_data);
+	}
+	for (int i = 0; i < 16; i++) {
+		if (ctx.ram_banks[i]) {
+			free(ctx.ram_banks[i]);
+		}
+	}
+	memset(&ctx, 0, sizeof(ctx));
+}
+
+const char *cart_get_title() {
+	return ctx.header ? ctx.header->title : "";
+}
+
 bool cart_load(char *cart) {
+	cart_unload();
+
 	snprintf(ctx.filename, sizeof(ctx.filename), "%s", cart);
 
 	FILE *fp = fopen(cart, "rb"); // r?
@@ -178,13 +196,25 @@ bool cart_load(char *cart) {
 	printf("Opened: %s\n", ctx.filename);
 
 	fseek(fp, 0, SEEK_END);
-	ctx.rom_size = ftell(fp);
+	long size = ftell(fp);
+	if (size < 0x8000) {
+		printf("Invalid ROM size: %ld bytes\n", size);
+		fclose(fp);
+		return false;
+	}
+	ctx.rom_size = (u32)size;
 
 	rewind(fp);
 
 	ctx.rom_data = malloc(ctx.rom_size);
 	fread(ctx.rom_data, ctx.rom_size, 1, fp);
 	fclose(fp);
+
+	if (ctx.rom_data[0] == 'P' && ctx.rom_data[1] == 'K') {
+		printf("ZIP archive detected; please extract the .gb ROM first.\n");
+		cart_unload();
+		return false;
+	}
 
 	ctx.header = (rom_header *)(ctx.rom_data + 0x100);
 	ctx.header->title[15] = 0;

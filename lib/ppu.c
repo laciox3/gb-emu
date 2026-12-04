@@ -10,18 +10,26 @@ ppu_context *ppu_get_context() {
 }
 
 void ppu_init() {
+    if (ctx.pfc.pixel_fifo.size) {
+        pipeline_fifo_reset();
+    }
+
     ctx.current_frame = 0;
     ctx.line_ticks = 0;
-    ctx.video_buffer = malloc(XRES * YRES * sizeof(u32));
+    if (!ctx.video_buffer) {
+        ctx.video_buffer = malloc(XRES * YRES * sizeof(u32));
+    }
 
     ctx.pfc.line_x = 0;
     ctx.pfc.pushed_x = 0;
     ctx.pfc.fetch_x = 0;
+    ctx.pfc.fifo_x = 0;
     ctx.pfc.pixel_fifo.size = 0;
     ctx.pfc.pixel_fifo.head = ctx.pfc.pixel_fifo.tail = NULL;
     ctx.pfc.cur_fetch_state = FS_TILE;
 
     ctx.line_sprites = 0;
+    ctx.line_sprites_count = 0;
     ctx.fetched_entry_count = 0;
     ctx.window_line = 0;
     
@@ -29,6 +37,7 @@ void ppu_init() {
     LCDS_MODE_SET(MODE_OAM);
 
     memset(ctx.oam_ram, 0, sizeof(ctx.oam_ram));
+    memset(ctx.vram, 0, sizeof(ctx.vram));
     memset(ctx.video_buffer, 0, XRES * YRES * sizeof(u32));
 }
 

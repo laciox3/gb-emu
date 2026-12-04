@@ -53,6 +53,11 @@ add_library(gb_core STATIC
 )
 target_include_directories(gb_core PUBLIC include)
 target_link_libraries(gb_core PUBLIC SDL2::SDL2 SDL2_ttf::SDL2_ttf pthread)
+if(WIN32)
+    target_link_libraries(gb_core PUBLIC comdlg32)
+elseif(UNIX AND NOT APPLE)
+    target_link_libraries(gb_core PUBLIC m)
+endif()
 
 add_executable(gb_emu main.c)
 target_link_libraries(gb_emu PRIVATE gb_core)

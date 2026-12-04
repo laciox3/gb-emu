@@ -10,6 +10,8 @@ typedef struct {
 } emu_context;
 
 int emu_run(int argc, char **argv);
+bool emu_load_rom(const char *path);
+bool emu_is_rom_loaded();
 
 emu_context *emu_get_context();
 

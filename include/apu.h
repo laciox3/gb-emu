@@ -91,6 +91,7 @@ typedef struct {
 } apu_context;
 
 void apu_init();
+void apu_reset();
 void apu_close();
 void apu_tick();
 bool apu_is_ready();

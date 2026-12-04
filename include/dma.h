@@ -2,6 +2,7 @@
 
 #include "common.h"
 
+void dma_init();
 void dma_start(u8 start);
 void dma_tick();
 

@@ -20,6 +20,8 @@ void cpu_init() {
     ctx.int_flags = 0;
     ctx.int_master_enebled = false;
     ctx.enabling_ime = false;
+    ctx.halted = false;
+    ctx.stepping = false;
 
     timer_get_context()->div = 0xABCC;
 }

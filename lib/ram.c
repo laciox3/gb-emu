@@ -1,4 +1,5 @@
 #include <ram.h>
+#include <string.h>
 
 typedef struct {
     u8 wram[0x2000]; 
@@ -6,6 +7,10 @@ typedef struct {
 } ram_context;
 
 static ram_context ctx;
+
+void ram_init() {
+    memset(&ctx, 0, sizeof(ctx));
+}
 
 u8 wram_read(u16 address) {
     address -= 0xC000;
