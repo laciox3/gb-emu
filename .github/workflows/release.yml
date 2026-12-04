@@ -18,6 +18,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Generate Windows .ico and resource file
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          python scripts/generate_ico.py build/AppIcon.ico
+          Set-Content -Path build/app.rc -Value 'IDI_ICON1 ICON "AppIcon.ico"' -Encoding ASCII
+
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -26,25 +33,27 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
             mingw-w64-ucrt-x86_64-SDL2
             mingw-w64-ucrt-x86_64-SDL2_ttf
 
-      - name: Build Release (Windows x64)
+      - name: Build single-file Release .exe (Windows x64)
         run: |
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGB_EMU_STATIC=ON
           cmake --build build
+          strip build/gb_emu.exe
 
-      - name: Bundle executable and DLLs
+      - name: Verify zero external DLL dependencies
         run: |
-          mkdir -p dist
-          cp build/gb_emu.exe LICENSE README.md dist/
-          ldd build/gb_emu.exe | awk 'tolower($3) ~ /^\/ucrt64\/bin\// { print $3 }' | while IFS= read -r dll; do
-            cp "$dll" dist/
-          done
+          ldd build/gb_emu.exe
+          if ldd build/gb_emu.exe | grep -qi '/ucrt64/'; then
+            echo "Error: build/gb_emu.exe still depends on MSYS2 DLLs!"
+            exit 1
+          fi
 
-      - name: Create ZIP archive
+      - name: Create ZIP archive (single gb_emu.exe)
         shell: pwsh
-        run: Compress-Archive -Path dist/* -DestinationPath gb_emu-windows-x64.zip
+        run: Compress-Archive -Path build/gb_emu.exe -DestinationPath gb_emu-windows-x64.zip
 
       - uses: actions/upload-artifact@v4
         with:
@@ -91,7 +100,7 @@ jobs:
       - name: Create archive
         run: |
           mkdir -p dist
-          cp build/gb_emu LICENSE README.md dist/
+          cp build/gb_emu dist/
           tar -czvf gb_emu-linux-x64.tar.gz -C dist .
 
       - uses: actions/upload-artifact@v4
